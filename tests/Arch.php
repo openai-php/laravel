@@ -27,3 +27,13 @@ test('service providers')
         'config',
         'config_path',
     ]);
+
+test('webhook service provider')
+    ->expect('OpenAI\Laravel\WebhookServiceProvider')
+    ->toOnlyUse([
+        'Illuminate\Support\ServiceProvider',
+        'Illuminate\Support\Facades\Route',
+
+        // helpers...
+        'config',
+    ]);

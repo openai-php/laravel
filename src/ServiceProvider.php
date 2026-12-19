@@ -11,6 +11,7 @@ use OpenAI\Client;
 use OpenAI\Contracts\ClientContract;
 use OpenAI\Laravel\Commands\InstallCommand;
 use OpenAI\Laravel\Exceptions\ApiKeyIsMissing;
+use OpenAI\Webhooks\WebhookSignatureVerifier;
 
 /**
  * @internal
@@ -50,6 +51,11 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
 
         $this->app->alias(ClientContract::class, 'openai');
         $this->app->alias(ClientContract::class, Client::class);
+
+        $this->app
+            ->when(WebhookSignatureVerifier::class)
+            ->needs('$secret')
+            ->give(fn () => config('openai.webhook.secret'));
     }
 
     /**
@@ -76,6 +82,7 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
     public function provides(): array
     {
         return [
+            WebhookSignatureVerifier::class,
             Client::class,
             ClientContract::class,
             'openai',
