@@ -50,6 +50,11 @@ final class OpenAI extends Facade
      */
     public static function fake(array $responses = []): OpenAIFake /** @phpstan-ignore-line */
     {
+        // A deferred service provider registered after the swap would bind the real client over the fake
+        if (isset(self::$app) && method_exists(self::$app, 'loadDeferredProvider')) {
+            self::$app->loadDeferredProvider(ClientContract::class);
+        }
+
         $fake = new OpenAIFake($responses);
         self::swap($fake);
 
