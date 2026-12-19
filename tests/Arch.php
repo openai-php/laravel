@@ -11,7 +11,6 @@ test('facades')
         'OpenAI\Contracts\ResponseContract',
         'OpenAI\Laravel\Testing\OpenAIFake',
         'OpenAI\Responses\StreamResponse',
-        'Illuminate\Support\Facades\Route',
     ]);
 
 test('service providers')
@@ -22,9 +21,18 @@ test('service providers')
         'OpenAI\Laravel',
         'OpenAI',
         'Illuminate\Contracts\Support\DeferrableProvider',
-        'Illuminate\Support\Facades\Route',
 
         // helpers...
         'config',
         'config_path',
+    ]);
+
+test('webhook service provider')
+    ->expect('OpenAI\Laravel\WebhookServiceProvider')
+    ->toOnlyUse([
+        'Illuminate\Support\ServiceProvider',
+        'Illuminate\Support\Facades\Route',
+
+        // helpers...
+        'config',
     ]);

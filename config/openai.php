@@ -75,11 +75,12 @@ return [
         |--------------------------------------------------------------------------
         | Webhook Middleware
         |--------------------------------------------------------------------------
-        | Here you may specify the middleware that will be applied to
-        | the OpenAI webhook route.
+        | Here you may specify the middleware that will be applied to the
+        | OpenAI webhook route, as a comma-separated list. Avoid the "web"
+        | group, as its CSRF protection rejects requests sent by OpenAI.
         | Note that the signature verification middleware is always applied.
         */
-        'middleware' => env('OPENAI_WEBHOOK_MIDDLEWARE', 'web'),
+        'middleware' => array_values(array_filter(explode(',', (string) env('OPENAI_WEBHOOK_MIDDLEWARE', '')))),
 
         /*
         |--------------------------------------------------------------------------

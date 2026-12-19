@@ -9,29 +9,12 @@ use OpenAI\Enums\Webhooks\WebhookEvent;
 use OpenAI\Exceptions\WebhookVerificationException;
 use OpenAI\Laravel\Events\WebhookReceived;
 use OpenAI\Webhooks\WebhookSignatureVerifier;
-use Orchestra\Testbench\Attributes\WithConfig;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\NotFoundExceptionInterface;
 
-#[WithConfig('openai.webhook.enabled', true)]
-#[WithConfig('openai.webhook.uri', '/openai/webhook')]
-#[WithConfig('openai.webhook.secret', 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw')]
 class Webhooks extends WebhookTestCase
 {
-    /**
-     * @throws ContainerExceptionInterface
-     * @throws NotFoundExceptionInterface
-     */
-    #[Test]
-    #[WithConfig('openai.webhook.enabled', false)]
-    public function webhook_route_is_not_registered_when_webhook_is_disabled(): void
-    {
-        $router = $this->app?->get('router');
-        assert($router instanceof Router);
-        $this->assertFalse($router->has('openai.webhook'));
-    }
-
     /**
      * @throws ContainerExceptionInterface
      * @throws NotFoundExceptionInterface

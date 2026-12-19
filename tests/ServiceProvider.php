@@ -5,6 +5,7 @@ use OpenAI\Client;
 use OpenAI\Contracts\ClientContract;
 use OpenAI\Laravel\Exceptions\ApiKeyIsMissing;
 use OpenAI\Laravel\ServiceProvider;
+use OpenAI\Laravel\WebhookServiceProvider;
 use OpenAI\Webhooks\WebhookSignatureVerifier;
 
 it('binds the client on the container', function () {
@@ -78,4 +79,10 @@ it('provides the webhook secret to the signature verifier', function () {
     (new ServiceProvider($app))->register();
 
     expect($app->get(WebhookSignatureVerifier::class))->toBeInstanceOf(WebhookSignatureVerifier::class);
+});
+
+it('registers the webhook route from a provider that is not deferred', function () {
+    // A deferred provider is only booted once one of its services is resolved,
+    // which never happens before routing on an incoming webhook request.
+    expect((new WebhookServiceProvider(app()))->isDeferred())->toBeFalse();
 });

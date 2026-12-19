@@ -47,7 +47,8 @@
     "extra": {
         "laravel": {
             "providers": [
-                "OpenAI\\Laravel\\ServiceProvider"
+                "OpenAI\\Laravel\\ServiceProvider",
+                "OpenAI\\Laravel\\WebhookServiceProvider"
             ]
         }
     },

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace OpenAI\Laravel;
 
 use Illuminate\Contracts\Support\DeferrableProvider;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider as BaseServiceProvider;
 use OpenAI;
 use OpenAI\Client;
@@ -72,19 +71,6 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
             $this->commands([
                 InstallCommand::class,
             ]);
-        }
-
-        $this->registerRoutes();
-    }
-
-    private function registerRoutes(): void
-    {
-        if (config('openai.webhook.enabled')) {
-            Route::group([
-                'namespace' => 'OpenAI\Laravel\Http\Controllers',
-                'domain' => config('openai.webhook.domain'),
-                'as' => 'openai.',
-            ], fn () => $this->loadRoutesFrom(__DIR__.'/../routes/web.php'));
         }
     }
 
