@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenAI\Laravel\Facades;
 
 use Illuminate\Support\Facades\Facade;
+use OpenAI\Contracts\ClientContract;
 use OpenAI\Contracts\ResponseContract;
 use OpenAI\Laravel\Testing\OpenAIFake;
 use OpenAI\Responses\StreamResponse;
@@ -49,8 +50,18 @@ final class OpenAI extends Facade
      */
     public static function fake(array $responses = []): OpenAIFake /** @phpstan-ignore-line */
     {
+        // A deferred service provider registered after the swap would bind the real client over the fake
+        if (isset(self::$app) && method_exists(self::$app, 'loadDeferredProvider')) {
+            self::$app->loadDeferredProvider(ClientContract::class);
+        }
+
         $fake = new OpenAIFake($responses);
         self::swap($fake);
+
+        // Classes that get the client injected resolve the contract, not the facade's "openai" alias
+        if (isset(self::$app)) {
+            self::$app->instance(ClientContract::class, $fake);
+        }
 
         return $fake;
     }
