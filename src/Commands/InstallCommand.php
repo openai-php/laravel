@@ -57,7 +57,7 @@ class InstallCommand extends Command
 
     private function copyConfig(): void
     {
-        if (file_exists(config_path('openai.php'))) {
+        if (file_exists($this->laravel->configPath('openai.php'))) {
             View::render('components.two-column-detail', [
                 'left' => 'config/openai.php',
                 'right' => 'File already exists.',
@@ -78,7 +78,7 @@ class InstallCommand extends Command
 
     private function addEnvKeys(string $envFile): void
     {
-        $fileContent = file_get_contents(base_path($envFile));
+        $fileContent = file_get_contents($this->laravel->basePath($envFile));
 
         if ($fileContent === false) {
             return;
@@ -93,7 +93,7 @@ class InstallCommand extends Command
             return;
         }
 
-        file_put_contents(base_path($envFile), PHP_EOL.'OPENAI_API_KEY='.PHP_EOL.'OPENAI_ORGANIZATION='.PHP_EOL, FILE_APPEND);
+        file_put_contents($this->laravel->basePath($envFile), PHP_EOL.'OPENAI_API_KEY='.PHP_EOL.'OPENAI_ORGANIZATION='.PHP_EOL, FILE_APPEND);
 
         View::render('components.two-column-detail', [
             'left' => $envFile,

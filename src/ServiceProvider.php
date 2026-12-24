@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OpenAI\Laravel;
 
+use Illuminate\Contracts\Config\Repository;
+use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Support\DeferrableProvider;
 use Illuminate\Support\ServiceProvider as BaseServiceProvider;
 use OpenAI;
@@ -22,9 +24,12 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
      */
     public function register(): void
     {
-        $this->app->singleton(ClientContract::class, static function (): Client {
-            $apiKey = config('openai.api_key');
-            $organization = config('openai.organization');
+        $this->app->singleton(ClientContract::class, static function (Container $app): Client {
+            /** @var Repository $config */
+            $config = $app->make('config');
+
+            $apiKey = $config->get('openai.api_key');
+            $organization = $config->get('openai.organization');
 
             if (! is_string($apiKey) || ($organization !== null && ! is_string($organization))) {
                 throw ApiKeyIsMissing::create();
@@ -34,7 +39,7 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
                 ->withApiKey($apiKey)
                 ->withOrganization($organization)
                 ->withHttpHeader('OpenAI-Beta', 'assistants=v2')
-                ->withHttpClient(new \GuzzleHttp\Client(['timeout' => config('openai.request_timeout', 30)]))
+                ->withHttpClient(new \GuzzleHttp\Client(['timeout' => $config->get('openai.request_timeout', 30)]))
                 ->make();
         });
 
@@ -49,7 +54,7 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
     {
         if ($this->app->runningInConsole()) {
             $this->publishes([
-                __DIR__.'/../config/openai.php' => config_path('openai.php'),
+                __DIR__.'/../config/openai.php' => $this->app->configPath('openai.php'),
             ]);
 
             $this->commands([

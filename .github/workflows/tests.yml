@@ -36,10 +36,9 @@ jobs:
         coverage: none
 
     - name: Require Laravel Version
-      run: >
-        composer require
-        "laravel/framework:${{ matrix.laravel }}"
-        --no-interaction --no-update
+      run: |
+        composer require "illuminate/contracts:${{ matrix.laravel }}" "illuminate/support:${{ matrix.laravel }}" --no-interaction --no-update
+        composer require "illuminate/config:${{ matrix.laravel }}" "illuminate/console:${{ matrix.laravel }}" "illuminate/container:${{ matrix.laravel }}" --dev --no-interaction --no-update
 
     - name: Install Composer dependencies
       run: composer update --${{ matrix.dependency-version }} --no-interaction --prefer-dist

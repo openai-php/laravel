@@ -20,9 +20,7 @@ test('service providers')
         'Illuminate\Support\ServiceProvider',
         'OpenAI\Laravel',
         'OpenAI',
+        'Illuminate\Contracts\Config\Repository',
+        'Illuminate\Contracts\Container\Container',
         'Illuminate\Contracts\Support\DeferrableProvider',
-
-        // helpers...
-        'config',
-        'config_path',
     ]);

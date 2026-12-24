@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Config\Repository;
+use Illuminate\Container\Container;
 use OpenAI\Laravel\Facades\OpenAI;
 use OpenAI\Laravel\ServiceProvider;
 use OpenAI\Resources\Completions;
@@ -8,7 +9,7 @@ use OpenAI\Responses\Completions\CreateResponse;
 use PHPUnit\Framework\ExpectationFailedException;
 
 it('resolves resources', function () {
-    $app = app();
+    $app = new Container;
 
     $app->bind('config', fn () => new Repository([
         'openai' => [

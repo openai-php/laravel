@@ -1,13 +1,14 @@
 <?php
 
 use Illuminate\Config\Repository;
+use Illuminate\Container\Container;
 use OpenAI\Client;
 use OpenAI\Contracts\ClientContract;
 use OpenAI\Laravel\Exceptions\ApiKeyIsMissing;
 use OpenAI\Laravel\ServiceProvider;
 
 it('binds the client on the container', function () {
-    $app = app();
+    $app = new Container;
 
     $app->bind('config', fn () => new Repository([
         'openai' => [
@@ -21,7 +22,7 @@ it('binds the client on the container', function () {
 });
 
 it('binds the client on the container as singleton', function () {
-    $app = app();
+    $app = new Container;
 
     $app->bind('config', fn () => new Repository([
         'openai' => [
@@ -37,18 +38,20 @@ it('binds the client on the container as singleton', function () {
 });
 
 it('requires an api key', function () {
-    $app = app();
+    $app = new Container;
 
     $app->bind('config', fn () => new Repository([]));
 
     (new ServiceProvider($app))->register();
+
+    $app->get(Client::class);
 })->throws(
     ApiKeyIsMissing::class,
     'The OpenAI API Key is missing. Please publish the [openai.php] configuration file and set the [api_key].',
 );
 
 it('provides', function () {
-    $app = app();
+    $app = new Container;
 
     $provides = (new ServiceProvider($app))->provides();
 
