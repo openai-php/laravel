@@ -78,6 +78,15 @@ class InstallCommand extends Command
 
     private function addEnvKeys(string $envFile): void
     {
+        if (! is_writable($this->laravel->basePath($envFile))) {
+            View::render('components.two-column-detail', [
+                'left' => $envFile,
+                'right' => 'File is not writable.',
+            ]);
+
+            return;
+        }
+
         $fileContent = file_get_contents($this->laravel->basePath($envFile));
 
         if ($fileContent === false) {

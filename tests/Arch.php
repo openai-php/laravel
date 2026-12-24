@@ -8,6 +8,7 @@ test('facades')
     ->expect('OpenAI\Laravel\Facades\OpenAI')
     ->toOnlyUse([
         'Illuminate\Support\Facades\Facade',
+        'OpenAI\Contracts\ClientContract',
         'OpenAI\Contracts\ResponseContract',
         'OpenAI\Laravel\Testing\OpenAIFake',
         'OpenAI\Responses\StreamResponse',
@@ -23,4 +24,12 @@ test('service providers')
         'Illuminate\Contracts\Config\Repository',
         'Illuminate\Contracts\Container\Container',
         'Illuminate\Contracts\Support\DeferrableProvider',
+    ]);
+
+test('webhook service provider')
+    ->expect('OpenAI\Laravel\WebhookServiceProvider')
+    ->toOnlyUse([
+        'Illuminate\Support\ServiceProvider',
+        'Illuminate\Support\Facades\Route',
+        'Illuminate\Contracts\Config\Repository',
     ]);

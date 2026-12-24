@@ -2,6 +2,8 @@ name: Tests
 
 on: ['push', 'pull_request']
 
+permissions: read-all
+
 jobs:
   ci:
     runs-on: ${{ matrix.os }}
@@ -9,36 +11,50 @@ jobs:
       fail-fast: true
       matrix:
         os: [ubuntu-latest]
-        php: [8.1, 8.2, 8.3]
-        laravel: [11.*, 10.*, 9.*]
+        php: [8.2, 8.3, 8.4, 8.5]
+        laravel: [12, 13]
+        pest: [3, 4]
         dependency-version: [prefer-lowest, prefer-stable]
         exclude:
-          - php: 8.1
-            laravel: 11.*
+          - laravel: 13
+            php: 8.2
+          - laravel: 13
+            pest: 3
+          - php: 8.2
+            pest: 4
+          - php: 8.5
+            pest: 3
 
-    name: Tests P${{ matrix.php }} - L${{ matrix.laravel }} - ${{ matrix.os }} - ${{ matrix.dependency-version }}
+    name: Tests P${{ matrix.php }} - P${{ matrix.pest }} - L${{ matrix.laravel }} - ${{ matrix.os }} - ${{ matrix.dependency-version }}
     steps:
 
     - name: Checkout
-      uses: actions/checkout@v2
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Cache dependencies
-      uses: actions/cache@v1
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.composer/cache/files
         key: dependencies-php-${{ matrix.php }}-L${{ matrix.laravel }}-${{ matrix.dependency-version }}-composer-${{ hashFiles('composer.json') }}
 
     - name: Setup PHP
-      uses: shivammathur/setup-php@v2
+      uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
       with:
         php-version: ${{ matrix.php }}
         extensions: dom, mbstring, zip
         coverage: none
 
+    - name: Require Pest Version
+      run: >
+        composer require
+        "pestphp/pest:^${{ matrix.pest }}"
+        --no-interaction --no-update --with-all-dependencies
+
     - name: Require Laravel Version
-      run: |
-        composer require "illuminate/contracts:${{ matrix.laravel }}" "illuminate/support:${{ matrix.laravel }}" --no-interaction --no-update
-        composer require "illuminate/config:${{ matrix.laravel }}" "illuminate/console:${{ matrix.laravel }}" "illuminate/container:${{ matrix.laravel }}" --dev --no-interaction --no-update
+      run: >
+        composer require --dev
+        "laravel/framework:^${{ matrix.laravel }}"
+        --no-interaction --no-update --with-all-dependencies
 
     - name: Install Composer dependencies
       run: composer update --${{ matrix.dependency-version }} --no-interaction --prefer-dist

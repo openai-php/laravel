@@ -5,24 +5,34 @@ declare(strict_types=1);
 namespace OpenAI\Laravel\Facades;
 
 use Illuminate\Support\Facades\Facade;
+use OpenAI\Contracts\ClientContract;
 use OpenAI\Contracts\ResponseContract;
 use OpenAI\Laravel\Testing\OpenAIFake;
 use OpenAI\Responses\StreamResponse;
 
 /**
+ * @method static \OpenAI\Resources\Agents agents()
  * @method static \OpenAI\Resources\Assistants assistants()
  * @method static \OpenAI\Resources\Audio audio()
  * @method static \OpenAI\Resources\Batches batches()
  * @method static \OpenAI\Resources\Chat chat()
  * @method static \OpenAI\Resources\Completions completions()
+ * @method static \OpenAI\Resources\Containers containers()
+ * @method static \OpenAI\Resources\Conversations conversations()
+ * @method static \OpenAI\Resources\Decisions decisions()
  * @method static \OpenAI\Resources\Embeddings embeddings()
  * @method static \OpenAI\Resources\Edits edits()
  * @method static \OpenAI\Resources\Files files()
  * @method static \OpenAI\Resources\FineTunes fineTunes()
+ * @method static \OpenAI\Resources\FineTuning fineTuning()
  * @method static \OpenAI\Resources\Images images()
  * @method static \OpenAI\Resources\Models models()
  * @method static \OpenAI\Resources\Moderations moderations()
+ * @method static \OpenAI\Resources\Realtime realtime()
+ * @method static \OpenAI\Resources\Responses responses()
+ * @method static \OpenAI\Resources\Skills skills()
  * @method static \OpenAI\Resources\Threads threads()
+ * @method static \OpenAI\Resources\Vaults vaults()
  * @method static \OpenAI\Resources\VectorStores vectorStores()
  */
 final class OpenAI extends Facade
@@ -40,8 +50,18 @@ final class OpenAI extends Facade
      */
     public static function fake(array $responses = []): OpenAIFake /** @phpstan-ignore-line */
     {
+        // A deferred service provider registered after the swap would bind the real client over the fake
+        if (isset(self::$app) && method_exists(self::$app, 'loadDeferredProvider')) {
+            self::$app->loadDeferredProvider(ClientContract::class);
+        }
+
         $fake = new OpenAIFake($responses);
         self::swap($fake);
+
+        // Classes that get the client injected resolve the contract, not the facade's "openai" alias
+        if (isset(self::$app)) {
+            self::$app->instance(ClientContract::class, $fake);
+        }
 
         return $fake;
     }
