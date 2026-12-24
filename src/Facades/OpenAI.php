@@ -34,6 +34,7 @@ use OpenAI\Responses\StreamResponse;
  * @method static \OpenAI\Resources\Threads threads()
  * @method static \OpenAI\Resources\Vaults vaults()
  * @method static \OpenAI\Resources\VectorStores vectorStores()
+ * @method static \OpenAI\Client withHttpHeaders(array<string, string> $headers)
  */
 final class OpenAI extends Facade
 {

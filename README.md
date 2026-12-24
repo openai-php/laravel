@@ -99,6 +99,22 @@ OPENAI_REQUEST_TIMEOUT=
 
 For usage examples, take a look at the [openai-php/client](https://github.com/openai-php/client) repository.
 
+### Per-request HTTP headers
+
+Use `withHttpHeaders()` to add headers to a request. It returns a new client, so subsequent calls through the facade keep their original headers.
+
+```php
+use Illuminate\Support\Str;
+use OpenAI\Laravel\Facades\OpenAI;
+
+$response = OpenAI::withHttpHeaders([
+    'X-Client-Request-Id' => (string) Str::uuid(),
+])->responses()->create([
+    'model' => 'gpt-5',
+    'input' => 'Hello!',
+]);
+```
+
 ## Testing
 
 The `OpenAI` facade comes with a `fake()` method that allows you to fake the API responses.

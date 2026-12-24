@@ -13,7 +13,7 @@
         "php": "^8.2.0",
         "guzzlehttp/guzzle": "^7.9.3",
         "laravel/framework": "^11.57|^12.70|^13.0",
-        "openai-php/client": "^0.22.0",
+        "openai-php/client": "dev-main#593d40dbea1285f42215bf672ddd438f4be167cc",
         "symfony/psr-http-message-bridge": "^7.0|^8.0"
     },
     "require-dev": {
