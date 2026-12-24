@@ -11,7 +11,7 @@ readonly class WebhookReceived
      * @param  array<array-key, mixed>  $payload
      */
     public function __construct(
-        public WebhookEvent $type,
+        public WebhookEvent|string $type,
         public string $id,
         public DateTimeInterface $timestamp,
         public array $payload,

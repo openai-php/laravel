@@ -186,6 +186,8 @@ Event::listen(WebhookReceived::class, function (WebhookReceived $event) {
 });
 ```
 
+Event types that are not part of the `WebhookEvent` enum yet are dispatched with their name as a string in `$event->type`.
+
 ---
 
 OpenAI PHP for Laravel is an open-sourced software licensed under the **[MIT license](https://opensource.org/licenses/MIT)**.

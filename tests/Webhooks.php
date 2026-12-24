@@ -67,6 +67,44 @@ class Webhooks extends WebhookTestCase
         ));
     }
 
+    /**
+     * @throws ContainerExceptionInterface
+     * @throws JsonException
+     * @throws WebhookVerificationException
+     */
+    #[Test]
+    public function webhook_request_with_unknown_event_type_is_accepted(): void
+    {
+        $messageId = 'evt_test_webhook';
+        $timestamp = time();
+        $body = [
+            'id' => 'evt_test_webhook',
+            'type' => 'unknown.event',
+            'created_at' => $timestamp,
+            'data' => [
+                'id' => 'obj_test_webhook',
+            ],
+        ];
+        $signature = $this->app?->make(WebhookSignatureVerifier::class)->sign(
+            $messageId,
+            $timestamp,
+            json_encode($body, JSON_THROW_ON_ERROR),
+        );
+
+        Event::fake();
+        $this
+            ->postJson('/openai/webhook', $body, [
+                'webhook-id' => $messageId,
+                'webhook-timestamp' => (string) $timestamp,
+                'webhook-signature' => $signature,
+            ])
+            ->assertAccepted();
+        Event::assertDispatched(WebhookReceived::class, static fn (WebhookReceived $event) => (
+            $event->type === 'unknown.event'
+            && $event->payload === $body['data']
+        ));
+    }
+
     #[Test]
     public function webhook_request_with_invalid_signature_is_rejected(): void
     {

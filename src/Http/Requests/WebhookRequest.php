@@ -5,7 +5,6 @@ namespace OpenAI\Laravel\Http\Requests;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 use OpenAI\Enums\Webhooks\WebhookEvent;
 
 class WebhookRequest extends FormRequest
@@ -17,18 +16,18 @@ class WebhookRequest extends FormRequest
     {
         return [
             'id' => ['required', 'string', 'starts_with:evt_'],
-            'type' => ['required', 'string', Rule::enum(WebhookEvent::class)],
+            'type' => ['required', 'string'],
             'created_at' => ['required', 'integer', 'min:0'],
             'data' => ['required', 'array'],
         ];
     }
 
-    public function getEventType(): WebhookEvent
+    public function getEventType(): WebhookEvent|string
     {
         $type = $this->input('type');
         assert(is_string($type));
 
-        return WebhookEvent::from($type);
+        return WebhookEvent::tryFrom($type) ?? $type;
     }
 
     public function getEventId(): string
