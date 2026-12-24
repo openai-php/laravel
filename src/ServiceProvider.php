@@ -14,9 +14,6 @@ use OpenAI\Laravel\Commands\InstallCommand;
 use OpenAI\Laravel\Exceptions\ApiKeyIsMissing;
 use OpenAI\Webhooks\WebhookSignatureVerifier;
 
-use function config;
-use function is_string;
-
 /**
  * @internal
  */
