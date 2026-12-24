@@ -2,6 +2,8 @@ name: Tests
 
 on: ['push', 'pull_request']
 
+permissions: read-all
+
 jobs:
   ci:
     runs-on: ${{ matrix.os }}
@@ -10,10 +12,14 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         php: [8.2, 8.3, 8.4, 8.5]
-        laravel: [11, 12]
+        laravel: [12, 13]
         pest: [3, 4]
         dependency-version: [prefer-lowest, prefer-stable]
         exclude:
+          - laravel: 13
+            php: 8.2
+          - laravel: 13
+            pest: 3
           - php: 8.2
             pest: 4
           - php: 8.5
@@ -23,16 +29,16 @@ jobs:
     steps:
 
     - name: Checkout
-      uses: actions/checkout@v6
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - name: Cache dependencies
-      uses: actions/cache@v4
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: ~/.composer/cache/files
         key: dependencies-php-${{ matrix.php }}-L${{ matrix.laravel }}-${{ matrix.dependency-version }}-composer-${{ hashFiles('composer.json') }}
 
     - name: Setup PHP
-      uses: shivammathur/setup-php@v2
+      uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
       with:
         php-version: ${{ matrix.php }}
         extensions: dom, mbstring, zip

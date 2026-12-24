@@ -12,11 +12,13 @@
     "require": {
         "php": "^8.2.0",
         "guzzlehttp/guzzle": "^7.9.3",
-        "laravel/framework": "^11.29|^12.12",
-        "openai-php/client": "^0.18.0"
+        "laravel/framework": "^11.57|^12.70|^13.0",
+        "openai-php/client": "^0.22.0",
+        "symfony/psr-http-message-bridge": "^7.0|^8.0"
     },
     "require-dev": {
         "laravel/pint": "^1.22.0",
+        "orchestra/testbench": "^9.0|^10.8|^11.0",
         "pestphp/pest": "^3.8.2|^4.0.0",
         "pestphp/pest-plugin-arch": "^3.1.1|^4.0.0",
         "phpstan/phpstan": "^2.1",
@@ -45,7 +47,8 @@
     "extra": {
         "laravel": {
             "providers": [
-                "OpenAI\\Laravel\\ServiceProvider"
+                "OpenAI\\Laravel\\ServiceProvider",
+                "OpenAI\\Laravel\\WebhookServiceProvider"
             ]
         }
     },
