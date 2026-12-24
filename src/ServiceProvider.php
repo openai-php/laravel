@@ -14,7 +14,6 @@ use OpenAI\Laravel\Commands\InstallCommand;
 use OpenAI\Laravel\Exceptions\ApiKeyIsMissing;
 use OpenAI\Webhooks\WebhookSignatureVerifier;
 
-use function assert;
 use function config;
 use function is_string;
 
@@ -38,29 +37,25 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
                 throw ApiKeyIsMissing::create();
             }
 
-            $client = OpenAI::factory()
+            $factory = OpenAI::factory()
                 ->withApiKey($apiKey)
                 ->withOrganization($organization)
                 ->withHttpClient(new \GuzzleHttp\Client(['timeout' => config('openai.request_timeout', 30)]));
 
             if (is_string($project)) {
-                $client->withProject($project);
+                $factory->withProject($project);
             }
 
             if (is_string($baseUri)) {
-                $client->withBaseUri($baseUri);
+                $factory->withBaseUri($baseUri);
             }
 
-            return $client->make();
+            return $factory;
         });
 
         $this->app->singleton(ClientContract::class, static function (Container $app): Client {
-            $factory = $app->make(OpenAI\Factory::class);
-            assert($factory instanceof OpenAI\Factory);
-
-            return $factory->make();
-        }
-        );
+            return $app->make(OpenAI\Factory::class)->make();
+        });
 
         $this->app->alias(OpenAI\Factory::class, 'openai.factory');
         $this->app->alias(ClientContract::class, 'openai');
