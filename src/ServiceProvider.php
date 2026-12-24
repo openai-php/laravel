@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OpenAI\Laravel;
 
+use Illuminate\Container\Container;
 use Illuminate\Contracts\Support\DeferrableProvider;
 use Illuminate\Support\ServiceProvider as BaseServiceProvider;
 use OpenAI;
@@ -23,7 +24,7 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
      */
     public function register(): void
     {
-        $this->app->singleton(ClientContract::class, static function (): Client {
+        $this->app->bind(OpenAI\Factory::class, static function (): OpenAI\Factory {
             $apiKey = config('openai.api_key');
             $organization = config('openai.organization');
             $project = config('openai.project');
@@ -33,22 +34,27 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
                 throw ApiKeyIsMissing::create();
             }
 
-            $client = OpenAI::factory()
+            $factory = OpenAI::factory()
                 ->withApiKey($apiKey)
                 ->withOrganization($organization)
                 ->withHttpClient(new \GuzzleHttp\Client(['timeout' => config('openai.request_timeout', 30)]));
 
             if (is_string($project)) {
-                $client->withProject($project);
+                $factory->withProject($project);
             }
 
             if (is_string($baseUri)) {
-                $client->withBaseUri($baseUri);
+                $factory->withBaseUri($baseUri);
             }
 
-            return $client->make();
+            return $factory;
         });
 
+        $this->app->singleton(ClientContract::class, static function (Container $app): Client {
+            return $app->make(OpenAI\Factory::class)->make();
+        });
+
+        $this->app->alias(OpenAI\Factory::class, 'openai.factory');
         $this->app->alias(ClientContract::class, 'openai');
         $this->app->alias(ClientContract::class, Client::class);
 
@@ -85,7 +91,9 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
             WebhookSignatureVerifier::class,
             Client::class,
             ClientContract::class,
+            OpenAI\Factory::class,
             'openai',
+            'openai.factory',
         ];
     }
 }

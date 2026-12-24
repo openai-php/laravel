@@ -3,10 +3,25 @@
 use Illuminate\Config\Repository;
 use OpenAI\Client;
 use OpenAI\Contracts\ClientContract;
+use OpenAI\Factory;
 use OpenAI\Laravel\Exceptions\ApiKeyIsMissing;
 use OpenAI\Laravel\ServiceProvider;
 use OpenAI\Laravel\WebhookServiceProvider;
 use OpenAI\Webhooks\WebhookSignatureVerifier;
+
+it('binds the factory on the container', function () {
+    $app = app();
+
+    $app->bind('config', fn () => new Repository([
+        'openai' => [
+            'api_key' => 'test',
+        ],
+    ]));
+
+    (new ServiceProvider($app))->register();
+
+    expect($app->get(Factory::class))->toBeInstanceOf(Factory::class);
+});
 
 it('binds the client on the container', function () {
     $app = app();
@@ -60,7 +75,9 @@ it('provides', function () {
         WebhookSignatureVerifier::class,
         Client::class,
         ClientContract::class,
+        Factory::class,
         'openai',
+        'openai.factory',
     ]);
 });
 
