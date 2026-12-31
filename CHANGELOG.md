@@ -4,6 +4,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## v1.0.0 (2026-12-31)
+### Added
+- Added webhook handling with signature verification, dispatching a `WebhookReceived` event. ([#187](https://github.com/openai-php/laravel/pull/187))
+- Added a Laravel Pulse card for OpenAI requests per user and per endpoint. ([#78](https://github.com/openai-php/laravel/pull/78))
+- Added opt-in dispatching of `RequestHandled` and `StreamOpened` as Laravel events via `OPENAI_EVENTS_ENABLED`. ([#78](https://github.com/openai-php/laravel/pull/78))
+- Added `OpenAI::withHttpHeaders()` for per-request HTTP headers through the facade. ([#219](https://github.com/openai-php/laravel/pull/219))
+- Added a container binding for the OpenAI `Factory`, allowing client bootstrapping to be customized. ([#218](https://github.com/openai-php/laravel/pull/218))
+
+### Changed
+- Changed underlying `openai/client` package version from 0.22.0 to 1.0.0 ([#223](https://github.com/openai-php/laravel/pull/223))
+
+### Fixed
+- `OpenAI::fake()` now replaces the client injected through `ClientContract`. ([#214](https://github.com/openai-php/laravel/pull/214))
+
 ## v0.22.0 (2026-10-31)
 ### Added
 - Added facades for Skills, Vaults, Decisions and Agents API. ([#211](https://github.com/openai-php/laravel/pull/211))
