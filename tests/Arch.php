@@ -1,28 +1,42 @@
 <?php
 
+use GuzzleHttp\Client;
+use Illuminate\Container\Container;
+use Illuminate\Contracts\Support\DeferrableProvider;
+use Illuminate\Support\Facades\Facade;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\ServiceProvider as BaseServiceProvider;
+use OpenAI\Contracts\ClientContract;
+use OpenAI\Contracts\ResponseContract;
+use OpenAI\Laravel\Facades\OpenAI;
+use OpenAI\Laravel\ServiceProvider;
+use OpenAI\Laravel\Testing\OpenAIFake;
+use OpenAI\Laravel\WebhookServiceProvider;
+use OpenAI\Responses\StreamResponse;
+
 test('exceptions')
     ->expect('OpenAI\Laravel\Exceptions')
     ->toUseNothing();
 
 test('facades')
-    ->expect('OpenAI\Laravel\Facades\OpenAI')
+    ->expect(OpenAI::class)
     ->toOnlyUse([
-        'Illuminate\Support\Facades\Facade',
-        'OpenAI\Contracts\ClientContract',
-        'OpenAI\Contracts\ResponseContract',
-        'OpenAI\Laravel\Testing\OpenAIFake',
-        'OpenAI\Responses\StreamResponse',
+        Facade::class,
+        ClientContract::class,
+        ResponseContract::class,
+        OpenAIFake::class,
+        StreamResponse::class,
     ]);
 
 test('service providers')
-    ->expect('OpenAI\Laravel\ServiceProvider')
+    ->expect(ServiceProvider::class)
     ->toOnlyUse([
-        'GuzzleHttp\Client',
-        'Illuminate\Support\ServiceProvider',
-        'Illuminate\Container\Container',
+        Client::class,
+        BaseServiceProvider::class,
+        Container::class,
         'OpenAI\Laravel',
         'OpenAI',
-        'Illuminate\Contracts\Support\DeferrableProvider',
+        DeferrableProvider::class,
 
         // helpers...
         'config',
@@ -30,10 +44,10 @@ test('service providers')
     ]);
 
 test('webhook service provider')
-    ->expect('OpenAI\Laravel\WebhookServiceProvider')
+    ->expect(WebhookServiceProvider::class)
     ->toOnlyUse([
-        'Illuminate\Support\ServiceProvider',
-        'Illuminate\Support\Facades\Route',
+        BaseServiceProvider::class,
+        Route::class,
 
         // helpers...
         'config',
