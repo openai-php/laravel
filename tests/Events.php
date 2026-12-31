@@ -74,4 +74,19 @@ class Events extends PulseTestCase
 
         $this->assertFalse($config['events']['enabled']);
     }
+
+    #[Test]
+    public function events_can_be_enabled_with_a_truthy_value(): void
+    {
+        // What `OPENAI_EVENTS_ENABLED=1` ends up as.
+        $this->app?->make('config')->set('openai.events.enabled', '1');
+
+        $this->mockResponses($this->listResponse());
+
+        Event::fake([RequestHandled::class]);
+
+        OpenAI::models()->list();
+
+        Event::assertDispatched(RequestHandled::class, 1);
+    }
 }

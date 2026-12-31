@@ -48,7 +48,7 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
                 $factory->withBaseUri($baseUri);
             }
 
-            if (config('openai.events.enabled', false) === true && $app->bound(DispatcherContract::class)) {
+            if (config('openai.events.enabled') && $app->bound(DispatcherContract::class)) {
                 // Resolved on every event, so that a dispatcher swapped later on (e.g. `Event::fake()`) is honoured.
                 $factory->withEventDispatcher(
                     static fn (object $event): mixed => $app->make(DispatcherContract::class)->dispatch($event)

@@ -210,6 +210,14 @@ The requests made to the OpenAI API can be dispatched as Laravel events. This is
 OPENAI_EVENTS_ENABLED=true
 ```
 
+If you published the configuration file before this option existed, add it to your `config/openai.php` first:
+
+```php
+'events' => [
+    'enabled' => env('OPENAI_EVENTS_ENABLED', false),
+],
+```
+
 An `OpenAI\Events\RequestHandled` event is dispatched after each successful request. Streamed requests dispatch an `OpenAI\Events\StreamOpened` event instead, once the stream is open.
 
 ```php
