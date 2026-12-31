@@ -10,19 +10,23 @@
         }
     ],
     "require": {
-        "php": "^8.1.0",
-        "guzzlehttp/guzzle": "^7.7.0",
-        "laravel/framework": "^9.46.0|^10.14.1",
-        "openai-php/client": "dev-add-events as v0.8.0"
+        "php": "^8.2.0",
+        "guzzlehttp/guzzle": "^7.9.3",
+        "laravel/framework": "^11.57|^12.70|^13.0",
+        "openai-php/client": "^1.0.0",
+        "symfony/psr-http-message-bridge": "^7.0|^8.0"
     },
     "require-dev": {
-        "laravel/pint": "^1.13.6",
-        "laravel/pulse": "^v1.0.0-beta3",
-        "pestphp/pest": "^2.8.2",
-        "pestphp/pest-plugin-arch": "^2.2.2",
-        "pestphp/pest-plugin-mock": "^2.0.0",
-        "phpstan/phpstan": "^1.10.25",
-        "symfony/var-dumper": "^6.3.1"
+        "laravel/pint": "^1.22.0",
+        "laravel/pulse": "^1.4",
+        "orchestra/testbench": "^9.0|^10.8|^11.0",
+        "pestphp/pest": "^3.8.2|^4.0.0",
+        "pestphp/pest-plugin-arch": "^3.1.1|^4.0.0",
+        "phpstan/phpstan": "^2.1",
+        "symfony/var-dumper": "^7.2.6"
+    },
+    "suggest": {
+        "laravel/pulse": "Required to use the OpenAI requests card (^1.4)."
     },
     "autoload": {
         "psr-4": {
@@ -47,13 +51,14 @@
     "extra": {
         "laravel": {
             "providers": [
-                "OpenAI\\Laravel\\ServiceProvider"
+                "OpenAI\\Laravel\\PulseServiceProvider",
+                "OpenAI\\Laravel\\ServiceProvider",
+                "OpenAI\\Laravel\\WebhookServiceProvider"
             ]
         }
     },
     "scripts": {
         "lint": "pint -v",
-        "refactor": "rector --debug",
         "test:lint": "pint --test -v",
         "test:types": "phpstan analyse --ansi",
         "test:unit": "pest --colors=always",

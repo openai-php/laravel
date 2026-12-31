@@ -78,6 +78,15 @@ class InstallCommand extends Command
 
     private function addEnvKeys(string $envFile): void
     {
+        if (! is_writable(base_path($envFile))) {
+            View::render('components.two-column-detail', [
+                'left' => $envFile,
+                'right' => 'File is not writable.',
+            ]);
+
+            return;
+        }
+
         $fileContent = file_get_contents(base_path($envFile));
 
         if ($fileContent === false) {
@@ -112,13 +121,13 @@ class InstallCommand extends Command
 
     private function openRepositoryInBrowser(): void
     {
-        if (PHP_OS_FAMILY == 'Darwin') {
+        if (PHP_OS_FAMILY === 'Darwin') {
             exec('open https://github.com/openai-php/laravel');
         }
-        if (PHP_OS_FAMILY == 'Windows') {
+        if (PHP_OS_FAMILY === 'Windows') {
             exec('start https://github.com/openai-php/laravel');
         }
-        if (PHP_OS_FAMILY == 'Linux') {
+        if (PHP_OS_FAMILY === 'Linux') {
             exec('xdg-open https://github.com/openai-php/laravel');
         }
     }

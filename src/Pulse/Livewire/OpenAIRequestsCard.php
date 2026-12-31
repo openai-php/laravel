@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace OpenAI\Laravel\Pulse\Livewire;
 
 use Illuminate\Contracts\Support\Renderable;
@@ -8,9 +10,6 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\View;
 use Laravel\Pulse\Facades\Pulse;
 use Laravel\Pulse\Livewire\Card;
-use Laravel\Pulse\Livewire\Concerns\HasPeriod;
-use Laravel\Pulse\Livewire\Concerns\RemembersQueries;
-use Livewire\Attributes\Computed;
 use Livewire\Attributes\Lazy;
 use Livewire\Attributes\Url;
 use OpenAI\Laravel\Pulse\Recorders\OpenAIRequests;
@@ -21,8 +20,6 @@ use OpenAI\Laravel\Pulse\Recorders\OpenAIRequests;
 #[Lazy]
 class OpenAIRequestsCard extends Card
 {
-    use HasPeriod, RemembersQueries;
-
     /**
      * The type of request aggregation to show.
      *
@@ -38,62 +35,40 @@ class OpenAIRequestsCard extends Card
     #[Url]
     public string $openaiRequests = 'user';
 
-    #[Computed]
-    public function label(): string
-    {
-        return match ($this->type ?? $this->openaiRequests) {
-            'user' => 'Top 10 OpenAI Users',
-            'endpoint' => 'Top 10 OpenAI Endpoints',
-        };
-    }
-
     /**
      * Render the component.
      */
     public function render(): Renderable
     {
-        $aggregate = $this->type ?? $this->openaiRequests;
+        // The value may come from the query string, so anything unknown falls back to the default.
+        $aggregate = ($this->type ?? $this->openaiRequests) === 'endpoint' ? 'endpoint' : 'user';
 
         [$requests, $time, $runAt] = $this->remember(
-            function () use ($aggregate) {
-                /** @var Collection<int, object{key: string, count: int}> $counts */
-                $counts = Pulse::aggregate(
-                    match ($aggregate) {
-                        'user' => 'openai_request_handled_per_user',
-                        'endpoint' => 'openai_request_handled_per_endpoint',
-                    },
-                    'count', // @phpstan-ignore-line
-                    $this->periodAsInterval(),
-                    limit: 10,
+            function () use ($aggregate): Collection {
+                /** @var Collection<int, object{key: string, count: int|string}> $counts */
+                $counts = $this->aggregate(
+                    $aggregate === 'user' ? OpenAIRequests::TYPE_USER : OpenAIRequests::TYPE_ENDPOINT,
+                    'count',
+                    limit: 11,
                 );
 
                 if ($aggregate === 'user') {
-                    /** @var Collection<int, array{id: string|int, name: string, email?: ?string, avatar?: ?string, extra?: ?string}> $users */
                     $users = Pulse::resolveUsers($counts->pluck('key'));
 
-                    return $counts->map(function ($row) use ($users) {
-                        $user = $users->firstWhere('id', $row->key);
-
-                        return (object) [
-                            'user' => (object) [
-                                'id' => $row->key,
-                                'name' => $user['name'] ?? ($row->key === 'null' ? 'Guest' : 'Unknown'),
-                                'extra' => $user['extra'] ?? $user['email'] ?? '',
-                                'avatar' => $user['avatar'] ?? (($user['email'] ?? false)
-                                        ? sprintf('https://gravatar.com/avatar/%s?d=mp', hash('sha256', trim(strtolower($user['email']))))
-                                        : null),
-                            ],
-                            'count' => (int) $row->count,
-                        ];
-                    });
+                    return $counts->map(fn (object $row): object => (object) [
+                        'key' => $row->key,
+                        'user' => $users->find($row->key),
+                        'count' => (int) $row->count,
+                    ]);
                 }
 
-                return $counts->map(function ($row) {
-                    [$method, $uri] = json_decode($row->key, flags: JSON_THROW_ON_ERROR); // @phpstan-ignore-line
+                return $counts->map(function (object $row): object {
+                    /** @var array{0: string, 1: string} $endpoint */
+                    $endpoint = json_decode($row->key, flags: JSON_THROW_ON_ERROR);
 
                     return (object) [
-                        'uri' => $uri,
-                        'method' => $method,
+                        'method' => $endpoint[0],
+                        'uri' => $endpoint[1],
                         'count' => (int) $row->count,
                     ];
                 });
