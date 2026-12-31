@@ -11,7 +11,11 @@ use OpenAI\Laravel\Testing\OpenAIFake;
 use OpenAI\Responses\StreamResponse;
 
 /**
+ * @method static void addResponses(array<array-key, mixed> $responses)
  * @method static \OpenAI\Resources\Agents agents()
+ * @method static void assertNotSent(string $resource, callable|null $callback = null)
+ * @method static void assertNothingSent()
+ * @method static void assertSent(string $resource, callable|int|null $callback = null)
  * @method static \OpenAI\Resources\Assistants assistants()
  * @method static \OpenAI\Resources\Audio audio()
  * @method static \OpenAI\Resources\Batches batches()
