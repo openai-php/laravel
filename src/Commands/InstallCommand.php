@@ -121,13 +121,13 @@ class InstallCommand extends Command
 
     private function openRepositoryInBrowser(): void
     {
-        if (PHP_OS_FAMILY == 'Darwin') {
+        if (PHP_OS_FAMILY === 'Darwin') {
             exec('open https://github.com/openai-php/laravel');
         }
-        if (PHP_OS_FAMILY == 'Windows') {
+        if (PHP_OS_FAMILY === 'Windows') {
             exec('start https://github.com/openai-php/laravel');
         }
-        if (PHP_OS_FAMILY == 'Linux') {
+        if (PHP_OS_FAMILY === 'Linux') {
             exec('xdg-open https://github.com/openai-php/laravel');
         }
     }
