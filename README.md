@@ -202,6 +202,93 @@ Event::listen(WebhookReceived::class, function (WebhookReceived $event) {
 });
 ```
 
+## Events
+
+The requests made to the OpenAI API can be dispatched as Laravel events. This is disabled by default, enable it in your `.env` file:
+
+```env
+OPENAI_EVENTS_ENABLED=true
+```
+
+If you published the configuration file before this option existed, add it to your `config/openai.php` first:
+
+```php
+'events' => [
+    'enabled' => env('OPENAI_EVENTS_ENABLED', false),
+],
+```
+
+An `OpenAI\Events\RequestHandled` event is dispatched after each successful request. Streamed requests dispatch an `OpenAI\Events\StreamOpened` event instead, once the stream is open.
+
+```php
+use Illuminate\Support\Facades\Event;
+use OpenAI\Events\RequestHandled;
+
+Event::listen(RequestHandled::class, function (RequestHandled $event) {
+    $uri = $event->payload->uri->toString(); // "chat/completions"
+    $response = $event->response;
+});
+```
+
+> **Note:** The events carry the parameters and the response of the request, which may end up in tools that record all events, such as Laravel Telescope.
+
+## Laravel Pulse
+
+This package provides a [Laravel Pulse](https://pulse.laravel.com) card to show statistics about your OpenAI usage.
+
+The card supports two metrics:
+- **Requests per user**: Shows the number of requests per authenticated user. Requests made without an authenticated user, such as from a queued job or a console command, are not counted here.
+- **Requests per endpoint**: Shows the number of requests per endpoint.
+
+Both regular and streamed requests are counted.
+
+### Installation
+
+First, make sure Laravel Pulse is [installed](https://laravel.com/docs/pulse#installation) and that the [events](#events) are enabled, as the card relies on them:
+
+```env
+OPENAI_EVENTS_ENABLED=true
+```
+
+Next, you need to register the recorder in your `config/pulse.php` file:
+
+```php
+'recorders' => [
+    // ...
+
+    \OpenAI\Laravel\Pulse\Recorders\OpenAIRequests::class => [
+        'enabled' => env('PULSE_OPENAI_REQUESTS_ENABLED', true),
+        'sample_rate' => env('PULSE_OPENAI_REQUESTS_SAMPLE_RATE', 1),
+        'ignore' => [],
+        'groups' => [
+            '/(.*)\/(asst_)[0-9a-zA-Z]*(.*)/' => '\1/\2*\3',
+            '/(.*)\/(file-)[0-9a-zA-Z]*(.*)/' => '\1/\2*\3',
+            '/(.*)\/(ft-)[0-9a-zA-Z]*(.*)/' => '\1/\2*\3',
+            '/(.*)\/(thread_)[0-9a-zA-Z]*(.*)\/(run_)[0-9a-zA-Z]*(.*)\/(step_)[0-9a-zA-Z]*(.*)/' => '\1/\2*\3/\4*\5/\6*\7',
+            '/(.*)\/(thread_)[0-9a-zA-Z]*(.*)\/(run_)[0-9a-zA-Z]*(.*)/' => '\1/\2*\3/\4*\5',
+            '/(.*)\/(thread_)[0-9a-zA-Z]*(.*)\/(msg_)[0-9a-zA-Z]*(.*)/' => '\1/\2*\3/\4*\5',
+            '/(.*)\/(thread_)[0-9a-zA-Z]*(.*)/' => '\1/\2*\3',
+        ],
+    ],
+],
+```
+
+### Usage
+
+Finally, add the card to your pulse `dashboard.blade.php` or any other Blade file.
+
+```blade
+<livewire:openai.pulse.requests />
+```
+
+If you want to be specific about the metric to show, you can pass it as `type`:
+
+```blade
+<livewire:openai.pulse.requests type="endpoint" />
+
+<livewire:openai.pulse.requests type="user" />
+```
+
 ---
 
 OpenAI PHP for Laravel is an open-sourced software licensed under the **[MIT license](https://opensource.org/licenses/MIT)**.

@@ -18,6 +18,7 @@
     },
     "require-dev": {
         "laravel/pint": "^1.22.0",
+        "laravel/pulse": "^1.4",
         "orchestra/testbench": "^9.0|^10.8|^11.0",
         "pestphp/pest": "^3.8.2|^4.0.0",
         "pestphp/pest-plugin-arch": "^3.1.1|^4.0.0",
@@ -47,6 +48,7 @@
     "extra": {
         "laravel": {
             "providers": [
+                "OpenAI\\Laravel\\PulseServiceProvider",
                 "OpenAI\\Laravel\\ServiceProvider",
                 "OpenAI\\Laravel\\WebhookServiceProvider"
             ]

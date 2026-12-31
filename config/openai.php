@@ -47,6 +47,19 @@ return [
 
     'request_timeout' => env('OPENAI_REQUEST_TIMEOUT', 30),
 
+    'events' => [
+        /*
+        |--------------------------------------------------------------------------
+        | Events
+        |--------------------------------------------------------------------------
+        | This option controls whether the requests made to the OpenAI API are
+        | dispatched as Laravel events. Set this to true to listen for them,
+        | which is required by the Laravel Pulse card. Note that the events
+        | carry the parameters and the response of the request.
+        */
+        'enabled' => env('OPENAI_EVENTS_ENABLED', false),
+    ],
+
     'webhook' => [
         /*
         |--------------------------------------------------------------------------

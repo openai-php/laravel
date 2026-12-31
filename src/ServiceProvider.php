@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OpenAI\Laravel;
 
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Events\Dispatcher as DispatcherContract;
 use Illuminate\Contracts\Support\DeferrableProvider;
 use Illuminate\Support\ServiceProvider as BaseServiceProvider;
 use OpenAI;
@@ -24,7 +25,7 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
      */
     public function register(): void
     {
-        $this->app->bind(OpenAI\Factory::class, static function (): OpenAI\Factory {
+        $this->app->bind(OpenAI\Factory::class, static function (Container $app): OpenAI\Factory {
             $apiKey = config('openai.api_key');
             $organization = config('openai.organization');
             $project = config('openai.project');
@@ -45,6 +46,13 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
 
             if (is_string($baseUri)) {
                 $factory->withBaseUri($baseUri);
+            }
+
+            if (config('openai.events.enabled') && $app->bound(DispatcherContract::class)) {
+                // Resolved on every event, so that a dispatcher swapped later on (e.g. `Event::fake()`) is honoured.
+                $factory->withEventDispatcher(
+                    static fn (object $event): mixed => $app->make(DispatcherContract::class)->dispatch($event)
+                );
             }
 
             return $factory;

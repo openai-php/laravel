@@ -2,6 +2,7 @@
 
 use GuzzleHttp\Client;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Support\DeferrableProvider;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\Facades\Route;
@@ -9,6 +10,7 @@ use Illuminate\Support\ServiceProvider as BaseServiceProvider;
 use OpenAI\Contracts\ClientContract;
 use OpenAI\Contracts\ResponseContract;
 use OpenAI\Laravel\Facades\OpenAI;
+use OpenAI\Laravel\PulseServiceProvider;
 use OpenAI\Laravel\ServiceProvider;
 use OpenAI\Laravel\Testing\OpenAIFake;
 use OpenAI\Laravel\WebhookServiceProvider;
@@ -34,6 +36,7 @@ test('service providers')
         Client::class,
         BaseServiceProvider::class,
         Container::class,
+        Dispatcher::class,
         'OpenAI\Laravel',
         'OpenAI',
         DeferrableProvider::class,
@@ -51,4 +54,13 @@ test('webhook service provider')
 
         // helpers...
         'config',
+    ]);
+
+test('pulse service provider')
+    ->expect(PulseServiceProvider::class)
+    ->toOnlyUse([
+        BaseServiceProvider::class,
+        'Laravel\Pulse',
+        'Livewire\LivewireManager',
+        'OpenAI\Laravel',
     ]);
