@@ -1,6 +1,7 @@
 parameters:
     level: max
     paths:
+        - routes
         - src
 
     reportUnmatchedIgnoredErrors: true
