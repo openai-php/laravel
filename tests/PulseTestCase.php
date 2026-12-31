@@ -27,6 +27,11 @@ class PulseTestCase extends TestCase
      */
     protected array $recorder = [];
 
+    /**
+     * Whether the requests are dispatched as events, has to be in place before the client is made.
+     */
+    protected bool $eventsEnabled = true;
+
     protected function getPackageProviders($app): array
     {
         return [
@@ -47,6 +52,7 @@ class PulseTestCase extends TestCase
         ]);
 
         $app['config']->set('openai.api_key', 'test');
+        $app['config']->set('openai.events.enabled', $this->eventsEnabled);
 
         // Only our recorder, so the assertions do not have to care about what Pulse itself records.
         $app['config']->set('pulse.recorders', [

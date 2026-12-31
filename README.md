@@ -202,6 +202,28 @@ Event::listen(WebhookReceived::class, function (WebhookReceived $event) {
 });
 ```
 
+## Events
+
+The requests made to the OpenAI API can be dispatched as Laravel events. This is disabled by default, enable it in your `.env` file:
+
+```env
+OPENAI_EVENTS_ENABLED=true
+```
+
+An `OpenAI\Events\RequestHandled` event is dispatched after each successful request. Streamed requests dispatch an `OpenAI\Events\StreamOpened` event instead, once the stream is open.
+
+```php
+use Illuminate\Support\Facades\Event;
+use OpenAI\Events\RequestHandled;
+
+Event::listen(RequestHandled::class, function (RequestHandled $event) {
+    $uri = $event->payload->uri->toString(); // "chat/completions"
+    $response = $event->response;
+});
+```
+
+> **Note:** The events carry the parameters and the response of the request, which may end up in tools that record all events, such as Laravel Telescope.
+
 ## Laravel Pulse
 
 This package provides a [Laravel Pulse](https://pulse.laravel.com) card to show statistics about your OpenAI usage.
@@ -214,7 +236,11 @@ Both regular and streamed requests are counted.
 
 ### Installation
 
-First, make sure Laravel Pulse is [installed](https://laravel.com/docs/pulse#installation).
+First, make sure Laravel Pulse is [installed](https://laravel.com/docs/pulse#installation) and that the [events](#events) are enabled, as the card relies on them:
+
+```env
+OPENAI_EVENTS_ENABLED=true
+```
 
 Next, you need to register the recorder in your `config/pulse.php` file:
 

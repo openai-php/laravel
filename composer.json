@@ -25,9 +25,6 @@
         "phpstan/phpstan": "^2.1",
         "symfony/var-dumper": "^7.2.6"
     },
-    "suggest": {
-        "laravel/pulse": "Required to use the OpenAI requests card (^1.4)."
-    },
     "autoload": {
         "psr-4": {
             "OpenAI\\Laravel\\": "src/"

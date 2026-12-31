@@ -66,4 +66,12 @@ class Events extends PulseTestCase
 
         Event::assertDispatched(RequestHandled::class, 1);
     }
+
+    #[Test]
+    public function events_are_disabled_by_default(): void
+    {
+        $config = require __DIR__.'/../config/openai.php';
+
+        $this->assertFalse($config['events']['enabled']);
+    }
 }
