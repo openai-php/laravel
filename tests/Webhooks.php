@@ -59,7 +59,7 @@ class Webhooks extends WebhookTestCase
                 'webhook-signature' => $signature,
             ])
             ->assertAccepted();
-        Event::assertDispatched(WebhookReceived::class, static fn (WebhookReceived $event) => (
+        Event::assertDispatched(WebhookReceived::class, static fn (WebhookReceived $event): bool => (
             $event->id === $messageId
             && $event->timestamp->getTimestamp() === $timestamp
             && $event->type === WebhookEvent::BatchFailed

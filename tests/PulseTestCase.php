@@ -78,7 +78,7 @@ class PulseTestCase extends TestCase
      */
     protected function mockResponses(Response ...$responses): void
     {
-        $this->app?->extend(Factory::class, fn (Factory $factory) => $factory->withHttpClient(
+        $this->app?->extend(Factory::class, fn (Factory $factory): Factory => $factory->withHttpClient(
             new HttpClient(['handler' => HandlerStack::create(new MockHandler($responses))])
         ));
     }
