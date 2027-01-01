@@ -1,6 +1,7 @@
 parameters:
     level: max
     paths:
+        - resources/views/components
         - routes
         - src
 
