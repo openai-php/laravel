@@ -31,6 +31,7 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
             $adminApiKey = config('openai.admin_api_key');
             $project = config('openai.project');
             $baseUri = config('openai.base_uri');
+            $timeout = config('openai.request_timeout', 30);
 
             if (! is_string($apiKey) || ($organization !== null && ! is_string($organization))) {
                 throw ApiKeyIsMissing::create();
@@ -39,7 +40,7 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
             $factory = OpenAI::factory()
                 ->withApiKey($apiKey)
                 ->withOrganization($organization)
-                ->withHttpClient(new \GuzzleHttp\Client(['timeout' => config('openai.request_timeout', 30)]));
+                ->withHttpClient(new \GuzzleHttp\Client(['timeout' => is_numeric($timeout) ? (float) $timeout : 0]));
 
             if (is_string($adminApiKey) && $adminApiKey !== '') {
                 $factory->withAdminApiKey($adminApiKey);

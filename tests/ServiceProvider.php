@@ -6,6 +6,7 @@ use GuzzleHttp\Psr7\Response;
 use Illuminate\Config\Repository;
 use OpenAI\Client;
 use OpenAI\Contracts\ClientContract;
+use OpenAI\Exceptions\TransporterException;
 use OpenAI\Factory;
 use OpenAI\Laravel\Exceptions\ApiKeyIsMissing;
 use OpenAI\Laravel\ServiceProvider;
@@ -85,6 +86,23 @@ it('uses the admin api key only for the requests that need one', function (?stri
     'no admin api key' => [null, 'Bearer test'],
     'empty admin api key' => ['', 'Bearer test'],
 ]);
+
+it('accepts the request timeout as a string, as env() returns it', function () {
+    $app = app();
+
+    $app->bind('config', fn (): Repository => new Repository([
+        'openai' => [
+            'api_key' => 'test',
+            'base_uri' => 'http://127.0.0.1:1',
+            'request_timeout' => '5',
+        ],
+    ]));
+
+    (new ServiceProvider($app))->register();
+    $app->forgetExtenders(Factory::class);
+
+    $app->get(Factory::class)->make()->models()->list();
+})->throws(TransporterException::class, 'Failed to connect');
 
 it('requires an api key', function () {
     $app = app();
