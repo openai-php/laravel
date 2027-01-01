@@ -57,7 +57,10 @@
     "scripts": {
         "lint": "pint -v",
         "test:lint": "pint --test -v",
-        "test:types": "phpstan analyse --ansi",
+        "test:types": [
+            "phpstan analyse --ansi",
+            "phpstan analyse --configuration=phpstan-tests.neon.dist --ansi"
+        ],
         "test:unit": "pest --colors=always",
         "test": [
             "@test:lint",
