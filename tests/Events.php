@@ -17,7 +17,7 @@ class Events extends PulseTestCase
         $this->mockResponses($this->listResponse());
 
         $events = [];
-        Event::listen(RequestHandled::class, function (RequestHandled $event) use (&$events) {
+        Event::listen(RequestHandled::class, function (RequestHandled $event) use (&$events): void {
             $events[] = $event;
         });
 

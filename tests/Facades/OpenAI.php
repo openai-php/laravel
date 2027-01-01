@@ -18,7 +18,7 @@ use PHPUnit\Framework\ExpectationFailedException;
 it('resolves resources', function () {
     $app = app();
 
-    $app->bind('config', fn () => new Repository([
+    $app->bind('config', fn (): Repository => new Repository([
         'openai' => [
             'api_key' => 'test',
         ],
@@ -270,7 +270,7 @@ test('fake throws an exception if any request was sent when non was expected', f
 test('fake replaces the client resolved from the container', function () {
     $app = app();
 
-    $app->bind('config', fn () => new Repository([
+    $app->bind('config', fn (): Repository => new Repository([
         'openai' => [
             'api_key' => 'test',
         ],
@@ -304,7 +304,7 @@ test('fake replaces the client resolved from the container', function () {
 test('fake keeps replacing the client after the deferred service provider is loaded', function () {
     $app = new Application(sys_get_temp_dir());
 
-    $app->bind('config', fn () => new Repository([
+    $app->bind('config', fn (): Repository => new Repository([
         'openai' => [
             'api_key' => 'test',
         ],

@@ -15,7 +15,7 @@ use OpenAI\Webhooks\WebhookSignatureVerifier;
 it('binds the factory on the container', function () {
     $app = app();
 
-    $app->bind('config', fn () => new Repository([
+    $app->bind('config', fn (): Repository => new Repository([
         'openai' => [
             'api_key' => 'test',
         ],
@@ -29,7 +29,7 @@ it('binds the factory on the container', function () {
 it('binds the client on the container', function () {
     $app = app();
 
-    $app->bind('config', fn () => new Repository([
+    $app->bind('config', fn (): Repository => new Repository([
         'openai' => [
             'api_key' => 'test',
         ],
@@ -43,7 +43,7 @@ it('binds the client on the container', function () {
 it('binds the client on the container as singleton', function () {
     $app = app();
 
-    $app->bind('config', fn () => new Repository([
+    $app->bind('config', fn (): Repository => new Repository([
         'openai' => [
             'api_key' => 'test',
         ],
@@ -59,7 +59,7 @@ it('binds the client on the container as singleton', function () {
 it('uses the admin api key only for the requests that need one', function (?string $adminApiKey, string $expected) {
     $app = app();
 
-    $app->bind('config', fn () => new Repository([
+    $app->bind('config', fn (): Repository => new Repository([
         'openai' => [
             'api_key' => 'test',
             'admin_api_key' => $adminApiKey,
@@ -89,7 +89,7 @@ it('uses the admin api key only for the requests that need one', function (?stri
 it('requires an api key', function () {
     $app = app();
 
-    $app->bind('config', fn () => new Repository([]));
+    $app->bind('config', fn (): Repository => new Repository([]));
 
     (new ServiceProvider($app))->register();
 
@@ -117,7 +117,7 @@ it('provides', function () {
 it('provides the webhook secret to the signature verifier', function () {
     $app = app();
 
-    $app->bind('config', fn () => new Repository([
+    $app->bind('config', fn (): Repository => new Repository([
         'openai' => [
             'api_key' => 'test',
             'webhook' => [

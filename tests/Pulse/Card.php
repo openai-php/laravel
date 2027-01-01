@@ -52,7 +52,7 @@ class Card extends PulseTestCase
             ->assertSee('Top 10 OpenAI Endpoints')
             ->assertSeeInOrder(['/chat/completions', '/models'])
             ->assertDontSee('select-openai-requests-by')
-            ->assertViewHas('requests', fn ($requests) => $requests->map(fn ($row) => (array) $row)->all() === [
+            ->assertViewHas('requests', fn ($requests): bool => $requests->map(fn ($row): array => (array) $row)->all() === [
                 ['method' => 'POST', 'uri' => 'chat/completions', 'count' => 3],
                 ['method' => 'GET', 'uri' => 'models', 'count' => 1],
             ]);
@@ -61,7 +61,7 @@ class Card extends PulseTestCase
     #[Test]
     public function it_shows_the_requests_per_user(): void
     {
-        Schema::create('users', function ($table) {
+        Schema::create('users', function ($table): void {
             $table->id();
             $table->string('name');
             $table->string('email');
@@ -78,7 +78,7 @@ class Card extends PulseTestCase
             ->test(OpenAIRequestsCard::class, ['type' => 'user'])
             ->assertSee('Top 10 OpenAI Users')
             ->assertSeeInOrder(['Taylor', 'taylor@example.com', 'ID: 99'])
-            ->assertViewHas('requests', fn ($requests) => $requests->pluck('count', 'key')->all() === [7 => 2, 99 => 1]);
+            ->assertViewHas('requests', fn ($requests): bool => $requests->pluck('count', 'key')->all() === [7 => 2, 99 => 1]);
     }
 
     #[Test]
