@@ -1,6 +1,6 @@
 <?php
 
-/** @var string $type */
+/** @var 'INFO'|'ERROR' $type */
 /** @var string $content */
 [$bgBadgeColor, $bgBadgeText] = match ($type) {
     'INFO' => ['blue', 'INFO'],

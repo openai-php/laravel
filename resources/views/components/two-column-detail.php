@@ -1,3 +1,9 @@
+<?php
+
+/** @var string $left */
+/** @var string $right */
+?>
+
 <div class="flex mx-2 max-w-150">
     <span>
         <?php echo htmlspecialchars($left) ?>
