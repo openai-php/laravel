@@ -61,7 +61,7 @@ class Card extends PulseTestCase
     #[Test]
     public function it_shows_the_requests_per_user(): void
     {
-        Schema::create('users', function ($table) {
+        Schema::create('users', function ($table): void {
             $table->id();
             $table->string('name');
             $table->string('email');
