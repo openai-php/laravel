@@ -110,7 +110,7 @@ test('fake throws an exception if there is no more given response', function () 
         'model' => 'gpt-3.5-turbo-instruct',
         'prompt' => 'PHP is ',
     ]);
-})->expectExceptionMessage('No fake responses left');
+})->throws('No fake responses left');
 
 test('append more fake responses', function () {
     OpenAI::fake([
@@ -169,7 +169,7 @@ test('fake throws an exception if a request was not sent', function () {
             $parameters['model'] === 'gpt-3.5-turbo-instruct' &&
             $parameters['prompt'] === 'PHP is ';
     });
-})->expectException(ExpectationFailedException::class);
+})->throws(ExpectationFailedException::class);
 
 test('fake can assert a request was sent on the resource', function () {
     OpenAI::fake([
@@ -219,7 +219,7 @@ test('fake throws an exception if a request was not sent n times', function () {
     ]);
 
     OpenAI::assertSent(Completions::class, 2);
-})->expectException(ExpectationFailedException::class);
+})->throws(ExpectationFailedException::class);
 
 test('fake can assert a request was not sent', function () {
     OpenAI::fake();
@@ -238,7 +238,7 @@ test('fake throws an exception if a unexpected request was sent', function () {
     ]);
 
     OpenAI::assertNotSent(Completions::class);
-})->expectException(ExpectationFailedException::class);
+})->throws(ExpectationFailedException::class);
 
 test('fake can assert a request was not sent on the resource', function () {
     OpenAI::fake([
@@ -265,7 +265,7 @@ test('fake throws an exception if any request was sent when non was expected', f
     ]);
 
     OpenAI::assertNothingSent();
-})->expectException(ExpectationFailedException::class);
+})->throws(ExpectationFailedException::class);
 
 test('fake replaces the client resolved from the container', function () {
     $app = app();
