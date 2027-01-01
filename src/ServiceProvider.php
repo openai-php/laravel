@@ -28,6 +28,7 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
         $this->app->bind(OpenAI\Factory::class, static function (Container $app): OpenAI\Factory {
             $apiKey = config('openai.api_key');
             $organization = config('openai.organization');
+            $adminApiKey = config('openai.admin_api_key');
             $project = config('openai.project');
             $baseUri = config('openai.base_uri');
 
@@ -39,6 +40,10 @@ final class ServiceProvider extends BaseServiceProvider implements DeferrablePro
                 ->withApiKey($apiKey)
                 ->withOrganization($organization)
                 ->withHttpClient(new \GuzzleHttp\Client(['timeout' => config('openai.request_timeout', 30)]));
+
+            if (is_string($adminApiKey) && $adminApiKey !== '') {
+                $factory->withAdminApiKey($adminApiKey);
+            }
 
             if (is_string($project)) {
                 $factory->withProject($project);

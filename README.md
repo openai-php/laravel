@@ -69,6 +69,15 @@ OPENAI_API_KEY=
 OPENAI_ORGANIZATION=
 ```
 
+### OpenAI Admin API Key
+
+The usage and the costs of your organization, like `OpenAI::usage()->costs()`, need an
+[admin API key](https://platform.openai.com/settings/organization/admin-keys). It won't be used for any other request.
+
+```env
+OPENAI_ADMIN_KEY=sk-admin-...
+```
+
 ### OpenAI Project
 
 For implementations that require a project ID, you can specify 

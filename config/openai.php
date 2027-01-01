@@ -17,6 +17,17 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | OpenAI Admin API Key
+    |--------------------------------------------------------------------------
+    |
+    | Here you may specify an admin API key of your organization. It will only
+    | be used to get the usage and the costs of the organization. All of the
+    | other requests are still authenticated with the API key from above.
+    */
+    'admin_api_key' => env('OPENAI_ADMIN_KEY'),
+
+    /*
+    |--------------------------------------------------------------------------
     | OpenAI API Project
     |--------------------------------------------------------------------------
     |
