@@ -11,7 +11,7 @@
     ],
     "require": {
         "php": "^8.2.0",
-        "guzzlehttp/guzzle": "^7.9.3",
+        "guzzlehttp/guzzle": "^7.9.3|^8.0",
         "laravel/framework": "^11.57|^12.70|^13.0",
         "openai-php/client": "^1.1.0",
         "symfony/psr-http-message-bridge": "^7.0|^8.0"
