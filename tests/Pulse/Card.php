@@ -86,11 +86,13 @@ class Card extends PulseTestCase
     {
         $this->record(OpenAIRequests::TYPE_ENDPOINT, '["GET","models"]', 1);
 
-        Livewire::withoutLazyLoading()
+        $card = Livewire::withoutLazyLoading()
             ->test(OpenAIRequestsCard::class)
-            ->assertSeeHtml('select-openai-requests-by')
-            ->assertViewHas('aggregate', 'user')
-            ->set('openaiRequests', 'endpoint')
+            ->assertSeeHtml('select-openai-requests-by');
+
+        $card->assertViewHas('aggregate', 'user');
+
+        $card->set('openaiRequests', 'endpoint')
             ->assertViewHas('aggregate', 'endpoint')
             ->assertSee('/models');
     }

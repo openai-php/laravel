@@ -1,4 +1,17 @@
+includes:
+    - vendor/pestphp/pest/extension.neon
+
 parameters:
-    level: 1
+    level: 2
     paths:
         - tests
+
+    ignoreErrors:
+        # Pest forwards expect() of a test without a closure to the expectation
+        -
+            message: '#^Call to an undefined method Pest\\PendingCalls\\TestCall\:\:expect\(\)\.$#'
+            path: tests/Arch.php
+        # the facade returns resources of the fake client here
+        -
+            message: '#^Call to an undefined method OpenAI\\Resources\\Completions\:\:assert(Not)?Sent\(\)\.$#'
+            path: tests/Facades/OpenAI.php
